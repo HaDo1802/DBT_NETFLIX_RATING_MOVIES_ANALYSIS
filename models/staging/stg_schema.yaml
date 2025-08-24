@@ -1,0 +1,136 @@
+version: 2
+
+models:
+  - name: stg_movies
+    description: >
+      Clean pass-through of MOVIES with typed IDs and extracted release_year from title.
+    columns:
+      - name: movie_id
+        description: MovieLens movie ID (typed INT).
+        tests: [not_null, unique]
+      - name: title
+        description: Movie title as provided in MOVIES.TITLE.
+      - name: genres_raw
+        description: Pipe-delimited genres from MOVIES.GENRES.
+
+  - name: stg_links
+    description: >
+      Clean pass-through of LINKS with typed IDs; joins to stg_movies on movie_id.
+    columns:
+      - name: movie_id
+        description: FK to stg_movies.movie_id.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_movies')
+                field: movie_id
+      - name: imdb_id
+        description: IMDB title ID (nullable).
+      - name: tmdb_id
+        description: TMDB movie ID (nullable).
+
+  - name: stg_ratings
+    description: >
+      Event-level ratings with typed IDs and parsed timestamps (TS → rated_at, rating_date).
+    columns:
+      - name: user_id
+        description: Anonymized user ID; consistent with stg_tags.user_id.
+        tests: [not_null]
+      - name: movie_id
+        description: FK to stg_movies.movie_id.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_movies')
+                field: movie_id
+      - name: rating
+        description: Rating (0.5 increments from 0.5 to 5.0).
+        tests: [not_null]
+      - name: rated_at
+        description: Parsed UTC timestamp as TIMESTAMP_NTZ.
+      - name: rating_date
+        description: Date(rated_at) for easier aggregations.
+
+  - name: stg_tags
+    description: >
+      Event-level free-text tags with parsed timestamps (TS → tagged_at, tag_date).
+    columns:
+      - name: user_id
+        description: Anonymized user ID; consistent with stg_ratings.user_id.
+        tests: [not_null]
+      - name: movie_id
+        description: FK to stg_movies.movie_id.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_movies')
+                field: movie_id
+      - name: tag
+        description: Free-text tag provided by user.
+      - name: tagged_at
+        description: Parsed UTC timestamp as TIMESTAMP_NTZ.
+      - name: tag_date
+        description: Date(tagged_at) for easier aggregations.
+
+  - name: stg_genome_tags
+    description: Clean pass-through of GENOME_TAGS with typed tag_id.
+    columns:
+      - name: tag_id
+        description: Natural key of a genome tag.
+        tests: [not_null, unique]
+      - name: tag
+        description: Human-readable tag text.
+
+  - name: stg_genome_scores
+    description: Clean pass-through of GENOME_SCORES with typed IDs and relevance.
+    columns:
+      - name: movie_id
+        description: FK to stg_movies.movie_id.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_movies')
+                field: movie_id
+      - name: tag_id
+        description: FK to stg_genome_tags.tag_id.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_genome_tags')
+                field: tag_id
+      - name: relevance
+        description: Relevance score in [0,1].
+
+  - name: latest_ratings
+    description: >
+      One row per (user_id, movie_id) keeping only the most recent rating event by timestamp.
+    columns:
+      - name: user_id
+        description: Anonymized user ID.
+        tests: [not_null]
+      - name: movie_id
+        description: FK to stg_movies.movie_id.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_movies')
+                field: movie_id
+      - name: rating
+        description: Latest rating value for the user/movie pair.
+      - name: rated_at
+        description: Timestamp of the kept (latest) rating event.
+
+  - name: genre_bridge
+    description: >
+      Explodes stg_movies.genres_raw into one row per (movie_id, genre).
+      Useful for genre-level aggregates and filtering.
+    columns:
+      - name: movie_id
+        description: FK to stg_movies.movie_id.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_movies')
+                field: movie_id
+      - name: genre
+        description: Single genre value from the split of genres_raw; excludes "(no genres listed)".

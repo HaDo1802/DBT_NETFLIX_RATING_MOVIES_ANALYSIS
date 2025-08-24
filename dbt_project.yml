@@ -1,0 +1,38 @@
+
+name: 'netflix_rating_project'
+version: '1.0.0'
+
+profile: 'netflix_rating_project'
+
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:         
+  - "target"
+  - "dbt_packages"
+
+
+models:
+  netflix_rating_project:
+    staging:
+      +schema: STAGING
+      +materialized: view
+    mart:                
+      +schema: MART
+      +materialized: table
+    intermediate:    
+      +schema: INTERMEDIATE    
+      +materialized: table
+
+# dbt_project.yml
+vars:
+  bayes_m: 3
+  bayes_c: 60
+
+
+    

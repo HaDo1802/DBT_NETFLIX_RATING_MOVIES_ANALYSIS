@@ -1,0 +1,85 @@
+version: 2
+
+sources:
+  - name: raw
+    database: NETFLIX
+    schema: RAW
+    description: MovieLens ml-25m raw tables as loaded to Snowflake (prefixed RAW_*).
+
+    tables:
+      - name: movies              
+        identifier: RAW_MOVIES    
+        description: One row per movie (title, pipe-delimited genres).
+        columns:
+          - name: MOVIEID
+            description: Natural movie key (consistent across files).
+            tests: [not_null, unique]
+
+      - name: links
+        identifier: RAW_LINKS
+        description: External IDs (intended 1:1 with movies).
+        columns:
+          - name: MOVIEID
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'movies')   
+                    field: MOVIEID
+
+      - name: ratings
+        identifier: RAW_RATINGS
+        description: Event-level user ratings (users can re-rate).
+        columns:
+          - name: USERID
+            tests: [not_null]
+          - name: MOVIEID
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'movies')
+                    field: MOVIEID
+          - name: RATING
+            tests: [not_null]
+          - name: TS
+            description: ISO-8601 UTC timestamp string.
+
+      - name: tags
+        identifier: RAW_TAGS
+        description: Event-level free-text tags.
+        columns:
+          - name: USERID
+            tests: [not_null]
+          - name: MOVIEID
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'movies')
+                    field: MOVIEID
+          - name: TAG
+          - name: TS
+
+      - name: genome_tags
+        identifier: RAW_GENOME_TAGS
+        description: Controlled tag vocabulary.
+        columns:
+          - name: TAGID
+            tests: [not_null, unique]
+          - name: TAG
+
+      - name: genome_scores
+        identifier: RAW_GENOME_SCORES
+        description: Weighted M:N between movies and genome tags.
+        columns:
+          - name: MOVIEID
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'movies')
+                    field: MOVIEID
+          - name: TAGID
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'genome_tags')
+                    field: TAGID
+          - name: RELEVANCE

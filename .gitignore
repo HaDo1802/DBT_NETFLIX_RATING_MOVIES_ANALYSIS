@@ -1,0 +1,7 @@
+...existing code...
+# Ignore environment file and local logs
+.env
+# Ignore any log files
+*.log
+# Ignore dedicated logs folder (if used)
+logs/

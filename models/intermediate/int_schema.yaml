@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: int_movie_activity
+    columns:
+      - name: movie_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_movies')
+                field: movie_id
+
+  - name: int_genre_bridge
+    columns:
+      - name: movie_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_movies')
+                field: movie_id
+
+  - name: int_latest_ratings
+    columns:
+      - name: movie_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_movies')
+                field: movie_id
