@@ -5,3 +5,5 @@
 *.log
 # Ignore dedicated logs folder (if used)
 logs/
+
+image/code_to_create_diagram.txt

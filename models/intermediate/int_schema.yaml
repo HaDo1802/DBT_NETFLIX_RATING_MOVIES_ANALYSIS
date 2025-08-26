@@ -2,6 +2,7 @@ version: 2
 
 models:
   - name: int_movie_activity
+    description: "Aggregated rating metrics for each movie, including average rating, number of ratings, and std of ratings."
     columns:
       - name: movie_id
         tests:
@@ -11,6 +12,7 @@ models:
                 field: movie_id
 
   - name: int_genre_bridge
+    description: "Melted the genre columns into seperate rows for each genre. Each row represents a single movie-genre pair."
     columns:
       - name: movie_id
         tests:
@@ -20,7 +22,13 @@ models:
                 field: movie_id
 
   - name: int_latest_ratings
+    description: "Contains the most recent rating for each user-movie pair."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [user_id, movie_id]
     columns:
+      - name: user_id
+        tests: [not_null]
       - name: movie_id
         tests:
           - relationships:

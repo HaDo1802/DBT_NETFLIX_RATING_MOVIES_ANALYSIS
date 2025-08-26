@@ -101,36 +101,36 @@ models:
       - name: relevance
         description: Relevance score in [0,1].
 
-  - name: latest_ratings
-    description: >
-      One row per (user_id, movie_id) keeping only the most recent rating event by timestamp.
-    columns:
-      - name: user_id
-        description: Anonymized user ID.
-        tests: [not_null]
-      - name: movie_id
-        description: FK to stg_movies.movie_id.
-        tests:
-          - relationships:
-              arguments:
-                to: ref('stg_movies')
-                field: movie_id
-      - name: rating
-        description: Latest rating value for the user/movie pair.
-      - name: rated_at
-        description: Timestamp of the kept (latest) rating event.
+  # - name: latest_ratings
+  #   description: >
+  #     One row per (user_id, movie_id) keeping only the most recent rating event by timestamp.
+  #   columns:
+  #     - name: user_id
+  #       description: Anonymized user ID.
+  #       tests: [not_null]
+  #     - name: movie_id
+  #       description: FK to stg_movies.movie_id.
+  #       tests:
+  #         - relationships:
+  #             arguments:
+  #               to: ref('stg_movies')
+  #               field: movie_id
+  #     - name: rating
+  #       description: Latest rating value for the user/movie pair.
+  #     - name: rated_at
+  #       description: Timestamp of the kept (latest) rating event.
 
-  - name: genre_bridge
-    description: >
-      Explodes stg_movies.genres_raw into one row per (movie_id, genre).
-      Useful for genre-level aggregates and filtering.
-    columns:
-      - name: movie_id
-        description: FK to stg_movies.movie_id.
-        tests:
-          - relationships:
-              arguments:
-                to: ref('stg_movies')
-                field: movie_id
-      - name: genre
-        description: Single genre value from the split of genres_raw; excludes "(no genres listed)".
+  # - name: genre_bridge
+  #   description: >
+  #     Explodes stg_movies.genres_raw into one row per (movie_id, genre).
+  #     Useful for genre-level aggregates and filtering.
+  #   columns:
+  #     - name: movie_id
+  #       description: FK to stg_movies.movie_id.
+  #       tests:
+  #         - relationships:
+  #             arguments:
+  #               to: ref('stg_movies')
+  #               field: movie_id
+  #     - name: genre
+  #       description: Single genre value from the split of genres_raw; excludes "(no genres listed)".
