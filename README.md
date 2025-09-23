@@ -1,6 +1,6 @@
 # Netflix Rating Project
 
-## One-line summary
+## Main Purpose
 A dbt-centered analytics project built on the MovieLens ml-32m dataset that demonstrates my application of dbt - a modern open-source data engineer tools (combined with layered modeling, testing, documentation, macros) to produce analyst-ready marts for streaming/content-business questions.
 
 
